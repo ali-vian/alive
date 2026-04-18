@@ -1,1 +1,1286 @@
-<h1> Hello World! </h1>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muhammad Alivian Sidiq — ML Engineer & Tech Enthusiast</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #050a0e;
+  --bg2:     #080f14;
+  --bg3:     #0c1620;
+  --panel:   rgba(10,25,40,0.85);
+  --cyan:    #00e5ff;
+  --cyan2:   #00b4cc;
+  --green:   #00ff9d;
+  --amber:   #ffb800;
+  --red:     #ff4560;
+  --border:  rgba(0,229,255,0.18);
+  --border2: rgba(0,229,255,0.08);
+  --text:    #c8dde8;
+  --text2:   #6a8fa4;
+  --mono:    'Share Tech Mono', monospace;
+  --display: 'Syne', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--display);
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CUSTOM CURSOR ── */
+#cursor {
+  position: fixed; z-index: 9999;
+  width: 10px; height: 10px;
+  background: var(--cyan);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%,-50%);
+  transition: transform 0.08s, width 0.15s, height 0.15s, opacity 0.2s;
+  mix-blend-mode: screen;
+}
+#cursor-ring {
+  position: fixed; z-index: 9998;
+  width: 32px; height: 32px;
+  border: 1px solid var(--cyan);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%,-50%);
+  transition: transform 0.18s ease-out, width 0.2s, height 0.2s, opacity 0.2s;
+  opacity: 0.5;
+}
+
+/* ── CANVAS BG ── */
+#grid-canvas {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+/* ── SCANLINES overlay ── */
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 1;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.03) 2px,
+    rgba(0,0,0,0.03) 4px
+  );
+  pointer-events: none;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.1rem 3rem;
+  background: rgba(5,10,14,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--cyan);
+  text-decoration: none;
+  letter-spacing: 0.05em;
+}
+.nav-logo span { color: var(--text2); }
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--text2);
+  text-decoration: none;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+  position: relative;
+}
+.nav-links a::before {
+  content: '// ';
+  color: var(--cyan);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.nav-links a:hover { color: var(--cyan); }
+.nav-links a:hover::before { opacity: 1; }
+
+.nav-status {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--green);
+  display: flex; align-items: center; gap: 6px;
+}
+.status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(0,255,157,0.6); }
+  50%      { box-shadow: 0 0 0 6px rgba(0,255,157,0); }
+}
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative; z-index: 10;
+  padding-top: 4rem;
+}
+
+.hero-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 5rem 3rem 5rem 4rem;
+}
+
+.hero-breadcrumb {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--text2);
+  letter-spacing: 0.1em;
+  margin-bottom: 2rem;
+  display: flex; align-items: center; gap: 8px;
+}
+.hero-breadcrumb .sep { color: var(--cyan); }
+
+.glitch-name {
+  font-family: var(--display);
+  font-size: clamp(2.8rem, 4.5vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  position: relative;
+  margin-bottom: 0.2rem;
+  letter-spacing: -0.02em;
+}
+.glitch-name .highlight { color: var(--cyan); }
+
+.glitch-name::before,
+.glitch-name::after {
+  content: attr(data-text);
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 100%;
+}
+.glitch-name::before {
+  color: var(--red);
+  clip-path: polygon(0 30%,100% 30%,100% 50%,0 50%);
+  animation: glitch1 4s infinite linear;
+  opacity: 0.7;
+}
+.glitch-name::after {
+  color: var(--cyan);
+  clip-path: polygon(0 60%,100% 60%,100% 80%,0 80%);
+  animation: glitch2 4s infinite linear;
+  opacity: 0.7;
+}
+@keyframes glitch1 {
+  0%,90%,100% { transform: translate(0); opacity: 0; }
+  92%          { transform: translate(-3px,1px); opacity: 0.7; }
+  94%          { transform: translate(3px,-1px); opacity: 0.7; }
+  96%          { transform: translate(0); opacity: 0; }
+}
+@keyframes glitch2 {
+  0%,87%,100% { transform: translate(0); opacity: 0; }
+  89%          { transform: translate(4px,-2px); opacity: 0.7; }
+  91%          { transform: translate(-4px,2px); opacity: 0.7; }
+  93%          { transform: translate(0); opacity: 0; }
+}
+
+.hero-subtitle {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--cyan);
+  letter-spacing: 0.12em;
+  margin-bottom: 2rem;
+}
+.hero-subtitle .pipe { color: var(--text2); margin: 0 8px; }
+
+.hero-bio {
+  font-size: 0.92rem;
+  color: var(--text2);
+  line-height: 1.85;
+  max-width: 440px;
+  margin-bottom: 2.5rem;
+  border-left: 2px solid var(--cyan);
+  padding-left: 1.2rem;
+}
+
+.hero-cta { display: flex; gap: 1rem; align-items: center; }
+
+.btn-tech {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  background: rgba(0,229,255,0.05);
+  padding: 0.75rem 1.75rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.btn-tech::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--cyan);
+  transform: translateX(-100%);
+  transition: transform 0.25s;
+  z-index: 0;
+}
+.btn-tech:hover::before { transform: translateX(0); }
+.btn-tech:hover { color: var(--bg); box-shadow: 0 0 20px rgba(0,229,255,0.3); }
+.btn-tech > * { position: relative; z-index: 1; }
+
+.btn-ghost-tech {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--text2);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 2px;
+  transition: color 0.2s, border-color 0.2s;
+}
+.btn-ghost-tech:hover { color: var(--cyan); border-color: var(--cyan); }
+
+/* hero right — terminal panel */
+.hero-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  position: relative;
+}
+
+.terminal {
+  width: 100%;
+  max-width: 480px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  box-shadow: 0 0 60px rgba(0,229,255,0.08), inset 0 0 40px rgba(0,0,0,0.5);
+  position: relative;
+}
+
+.terminal-bar {
+  background: rgba(0,229,255,0.06);
+  border-bottom: 1px solid var(--border);
+  padding: 0.65rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.t-dot { width: 10px; height: 10px; border-radius: 50%; }
+.t-dot.r { background: var(--red); opacity: 0.8; }
+.t-dot.y { background: var(--amber); opacity: 0.8; }
+.t-dot.g { background: var(--green); opacity: 0.8; }
+.terminal-title {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--text2);
+  margin-left: 6px;
+  letter-spacing: 0.06em;
+}
+
+.terminal-body {
+  padding: 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  line-height: 1.9;
+  min-height: 360px;
+}
+
+.t-line { display: block; margin-bottom: 2px; }
+.t-prompt { color: var(--green); }
+.t-cmd { color: var(--cyan); }
+.t-key { color: var(--amber); }
+.t-val { color: #c8dde8; }
+.t-comment { color: var(--text2); }
+.t-string { color: var(--green); }
+.t-num { color: var(--red); }
+.t-blank { display: block; height: 0.5rem; }
+
+.cursor-blink {
+  display: inline-block;
+  width: 8px; height: 13px;
+  background: var(--cyan);
+  animation: blink 1s step-end infinite;
+  vertical-align: middle;
+  margin-left: 2px;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* corner decoration */
+.corner {
+  position: absolute;
+  width: 16px; height: 16px;
+  border-color: var(--cyan);
+  border-style: solid;
+}
+.corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+.corner.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+.corner.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+.corner.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+/* avatar in terminal header area */
+.profile-avatar {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(0,229,255,0.2), rgba(0,255,157,0.1));
+  border: 2px solid var(--cyan);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--cyan);
+  box-shadow: 0 0 30px rgba(0,229,255,0.25);
+  margin-bottom: 1rem;
+  position: relative;
+}
+.profile-avatar::after {
+  content: '';
+  position: absolute; inset: -6px;
+  border-radius: 50%;
+  border: 1px solid rgba(0,229,255,0.2);
+  animation: rotate 8s linear infinite;
+}
+.profile-avatar::before {
+  content: '';
+  position: absolute; inset: -12px;
+  border-radius: 50%;
+  border: 1px dashed rgba(0,229,255,0.1);
+  animation: rotate 15s linear infinite reverse;
+}
+@keyframes rotate { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+/* ── SECTIONS shared ── */
+section {
+  position: relative; z-index: 10;
+  padding: 6rem 4rem;
+}
+
+.sec-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 4rem;
+}
+.sec-index {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--cyan);
+  letter-spacing: 0.1em;
+  opacity: 0.6;
+}
+.sec-title {
+  font-family: var(--display);
+  font-size: clamp(1.8rem, 2.5vw, 2.4rem);
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+.sec-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border2);
+  position: relative;
+  overflow: hidden;
+}
+.sec-line::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60px; height: 100%;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  animation: scan 3s ease-in-out infinite;
+}
+@keyframes scan { from{left:-20%} to{left:120%} }
+
+/* ── ABOUT ── */
+#about { background: var(--bg2); }
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 4rem;
+  align-items: start;
+}
+
+.about-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+  position: relative;
+}
+.about-panel .corner.tl,
+.about-panel .corner.tr,
+.about-panel .corner.bl,
+.about-panel .corner.br { opacity: 0.5; }
+
+.ap-row {
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--border2);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ap-row:last-child { border-bottom: none; }
+.ap-key {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--cyan);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.ap-val {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--text);
+}
+.ap-val a { color: var(--green); text-decoration: none; }
+
+.about-text {}
+.about-quote {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--cyan);
+  border: 1px solid var(--border);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.75rem;
+  position: relative;
+}
+.about-quote::before { content: '/* '; color: var(--text2); }
+.about-quote::after  { content: ' */'; color: var(--text2); }
+
+.about-p {
+  font-size: 0.9rem;
+  color: var(--text2);
+  line-height: 1.9;
+  margin-bottom: 1rem;
+}
+.about-p strong { color: var(--text); font-weight: 700; }
+
+/* ── EXPERIENCE ── */
+#experience { background: var(--bg); }
+
+.exp-list { display: flex; flex-direction: column; gap: 1px; }
+
+.exp-item {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  padding: 2rem 2.5rem;
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 2rem;
+  align-items: start;
+  transition: border-color 0.2s, background 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.exp-item::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--cyan);
+  transform: scaleY(0);
+  transition: transform 0.25s;
+  transform-origin: bottom;
+}
+.exp-item:hover { border-color: var(--border); background: rgba(0,229,255,0.03); }
+.exp-item:hover::before { transform: scaleY(1); }
+
+.exp-meta {}
+.exp-period {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--cyan);
+  letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+}
+.exp-type {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.exp-content {}
+.exp-role {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.3rem;
+}
+.exp-org {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--green);
+  margin-bottom: 0.75rem;
+}
+.exp-desc {
+  font-size: 0.83rem;
+  color: var(--text2);
+  line-height: 1.7;
+}
+
+/* ── SKILLS ── */
+#skills { background: var(--bg2); }
+
+.skills-layout {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 4rem;
+}
+
+.skill-row {
+  margin-bottom: 1.6rem;
+}
+.skill-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+.skill-label {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--text);
+  letter-spacing: 0.06em;
+}
+.skill-pct {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--cyan);
+}
+.skill-track {
+  height: 3px;
+  background: var(--border2);
+  position: relative;
+  overflow: hidden;
+}
+.skill-fill {
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 0;
+  background: linear-gradient(90deg, var(--cyan2), var(--cyan));
+  transition: width 1.4s cubic-bezier(0.22,1,0.36,1);
+  box-shadow: 0 0 8px var(--cyan);
+}
+.skill-fill.green { background: linear-gradient(90deg, #00c878, var(--green)); box-shadow: 0 0 8px var(--green); }
+.skill-fill.amber { background: linear-gradient(90deg, #e09400, var(--amber)); box-shadow: 0 0 8px var(--amber); }
+
+.tech-stack {}
+.ts-title {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--text2);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.ts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.ts-chip {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--text2);
+  text-align: center;
+  letter-spacing: 0.06em;
+  cursor: default;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.ts-chip:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: rgba(0,229,255,0.04);
+}
+
+/* ── CERTIFICATIONS ── */
+#certifications { background: var(--bg); }
+
+.cert-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+.cert-card {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  padding: 1.75rem;
+  position: relative;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  overflow: hidden;
+}
+.cert-card:hover {
+  border-color: var(--cyan);
+  box-shadow: 0 0 30px rgba(0,229,255,0.07);
+}
+.cert-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  transition: left 0.5s;
+}
+.cert-card:hover::after { left: 150%; }
+
+.cert-num {
+  font-family: var(--mono);
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: rgba(0,229,255,0.1);
+  line-height: 1;
+  margin-bottom: 1rem;
+}
+.cert-name {
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.5rem;
+  line-height: 1.3;
+}
+.cert-id {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--text2);
+  letter-spacing: 0.06em;
+  margin-bottom: 1rem;
+}
+.cert-badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--green);
+  border: 1px solid rgba(0,255,157,0.3);
+  padding: 3px 10px;
+  letter-spacing: 0.1em;
+}
+
+/* ── EDUCATION ── */
+#education { background: var(--bg2); }
+
+.edu-list { display: flex; flex-direction: column; gap: 2rem; }
+
+.edu-card {
+  background: var(--panel);
+  border: 1px solid var(--border2);
+  padding: 2rem 2.5rem;
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+  transition: border-color 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.edu-card:hover { border-color: var(--border); }
+
+.edu-year {
+  font-family: var(--mono);
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: rgba(0,229,255,0.12);
+  flex-shrink: 0;
+  width: 100px;
+  text-align: right;
+}
+.edu-line {
+  width: 1px;
+  height: 60px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+.edu-content {}
+.edu-period {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--cyan);
+  letter-spacing: 0.1em;
+  margin-bottom: 0.4rem;
+}
+.edu-school {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 0.2rem;
+}
+.edu-field {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--green);
+}
+
+/* ── CONTACT ── */
+#contact {
+  background: var(--bg);
+  text-align: center;
+  padding: 8rem 4rem;
+  position: relative;
+  overflow: hidden;
+}
+
+#contact::before {
+  content: 'CONNECT';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  font-family: var(--display);
+  font-size: clamp(6rem, 15vw, 14rem);
+  font-weight: 800;
+  color: rgba(0,229,255,0.03);
+  pointer-events: none;
+  white-space: nowrap;
+  letter-spacing: -0.05em;
+}
+
+.contact-label {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--cyan);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+.contact-heading {
+  font-family: var(--display);
+  font-size: clamp(2.5rem, 5vw, 5rem);
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.05;
+  margin-bottom: 1rem;
+  letter-spacing: -0.03em;
+}
+.contact-heading .hl { color: var(--cyan); }
+.contact-sub {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--text2);
+  margin-bottom: 3rem;
+}
+.contact-links {
+  display: flex;
+  gap: 1.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.c-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--text2);
+  text-decoration: none;
+  border: 1px solid var(--border);
+  padding: 0.8rem 1.5rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+.c-link:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: rgba(0,229,255,0.04);
+}
+
+/* ── FOOTER ── */
+footer {
+  background: var(--bg);
+  border-top: 1px solid var(--border2);
+  padding: 1.5rem 4rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative; z-index: 10;
+}
+.f-copy {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--text2);
+}
+.f-name {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--cyan);
+  opacity: 0.5;
+}
+
+/* ── REVEAL ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.in { opacity: 1; transform: translateY(0); }
+
+/* ── HERO ANIM ── */
+.hero-breadcrumb { animation: fadein 0.5s ease 0.2s both; }
+.glitch-name     { animation: fadein 0.6s ease 0.4s both; }
+.hero-subtitle   { animation: fadein 0.5s ease 0.55s both; }
+.hero-bio        { animation: fadein 0.5s ease 0.7s both; }
+.hero-cta        { animation: fadein 0.5s ease 0.85s both; }
+.terminal        { animation: fadein 0.8s ease 0.5s both; }
+@keyframes fadein {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  nav { padding: 1rem 1.25rem; }
+  .nav-links { display: none; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-left { padding: 3rem 1.5rem; }
+  .hero-right { padding: 1.5rem; padding-top: 0; }
+  section { padding: 4rem 1.5rem; }
+  .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .exp-item { grid-template-columns: 1fr; gap: 0.5rem; }
+  .skills-layout { grid-template-columns: 1fr; gap: 2.5rem; }
+  .cert-grid { grid-template-columns: 1fr; }
+  .edu-card { flex-direction: column; gap: 1rem; }
+  .edu-line { display: none; }
+  footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Animated grid background -->
+<canvas id="grid-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo"><span>~/</span>alivian_sidiq</a>
+  <ul class="nav-links">
+    <li><a href="#about">about</a></li>
+    <li><a href="#experience">experience</a></li>
+    <li><a href="#skills">skills</a></li>
+    <li><a href="#certifications">certs</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+  <div class="nav-status">
+    <div class="status-dot"></div>
+    available_for_collab
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-left">
+    <div class="hero-breadcrumb">
+      <span>root@portfolio</span>
+      <span class="sep">/</span>
+      <span>home</span>
+      <span class="sep">/</span>
+      <span>alivian</span>
+    </div>
+
+    <h1 class="glitch-name" data-text="Muhammad Alivian Sidiq">
+      Muhammad<br><span class="highlight">Alivian</span><br>Sidiq
+    </h1>
+
+    <p class="hero-subtitle">
+      ML_Enthusiast<span class="pipe">|</span>PR_Specialist<span class="pipe">|</span>GenBI_Awardee
+    </p>
+
+    <p class="hero-bio">
+      Mahasiswa aktif Universitas Trunojoyo Madura yang menggabungkan kecintaan pada Machine Learning dengan keahlian komunikasi publik. Awardee beasiswa Bank Indonesia — membangun masa depan dengan teknologi dan kolaborasi.
+    </p>
+
+    <div class="hero-cta">
+      <a href="https://www.linkedin.com/in/alivian/" target="_blank" class="btn-tech">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        <span>View LinkedIn</span>
+      </a>
+      <a href="#contact" class="btn-ghost-tech">contact.init()</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="terminal">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="terminal-bar">
+        <div class="t-dot r"></div>
+        <div class="t-dot y"></div>
+        <div class="t-dot g"></div>
+        <span class="terminal-title">profile.json — bash</span>
+      </div>
+      <div class="terminal-body">
+        <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border2);">
+          <div class="profile-avatar">AS</div>
+          <span style="font-family:var(--mono);font-size:0.7rem;color:var(--green);">● online</span>
+        </div>
+        <span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">cat</span> profile.json</span>
+        <span class="t-blank"></span>
+        <span class="t-line"><span style="color:var(--border);">{</span></span>
+        <span class="t-line">&nbsp;&nbsp;<span class="t-key">"name"</span>: <span class="t-string">"Muhammad Alivian Sidiq"</span>,</span>
+        <span class="t-line">&nbsp;&nbsp;<span class="t-key">"role"</span>: <span class="t-string">"ML Enthusiast"</span>,</span>
+        <span class="t-line">&nbsp;&nbsp;<span class="t-key">"university"</span>: <span class="t-string">"Universitas Trunojoyo"</span>,</span>
+        <span class="t-line">&nbsp;&nbsp;<span class="t-key">"location"</span>: <span class="t-string">"Jombang, ID"</span>,</span>
+        <span class="t-line">&nbsp;&nbsp;<span class="t-key">"connections"</span>: <span class="t-num">160</span>,</span>
+        <span class="t-line">&nbsp;&nbsp;<span class="t-key">"scholarship"</span>: <span class="t-string">"Bank Indonesia / GenBI"</span>,</span>
+        <span class="t-line">&nbsp;&nbsp;<span class="t-key">"certs"</span>: <span class="t-num">3</span>,</span>
+        <span class="t-line">&nbsp;&nbsp;<span class="t-key">"open_to_collab"</span>: <span style="color:var(--green);">true</span></span>
+        <span class="t-line"><span style="color:var(--border);">}</span></span>
+        <span class="t-blank"></span>
+        <span class="t-line"><span class="t-prompt">$ </span><span class="t-comment">// ready to build the future</span></span>
+        <span class="t-line"><span class="t-prompt">$ </span><span class="cursor-blink"></span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="sec-header reveal">
+    <span class="sec-index">[ 01 ]</span>
+    <h2 class="sec-title">About</h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="about-grid">
+    <div class="about-panel reveal">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="ap-row"><span class="ap-key">location</span><span class="ap-val">Jombang, Jawa Timur, ID</span></div>
+      <div class="ap-row"><span class="ap-key">university</span><span class="ap-val">Universitas Trunojoyo Madura</span></div>
+      <div class="ap-row"><span class="ap-key">scholarship</span><span class="ap-val">Bank Indonesia / GenBI</span></div>
+      <div class="ap-row"><span class="ap-key">focus</span><span class="ap-val">Machine Learning · AI · PR</span></div>
+      <div class="ap-row"><span class="ap-key">connections</span><span class="ap-val">160+ on LinkedIn</span></div>
+      <div class="ap-row"><span class="ap-key">linkedin</span><span class="ap-val"><a href="https://www.linkedin.com/in/alivian/" target="_blank">/in/alivian</a></span></div>
+      <div class="ap-row"><span class="ap-key">status</span><span class="ap-val" style="color:var(--green);">available_for_collab</span></div>
+    </div>
+    <div class="about-text reveal">
+      <div class="about-quote">Menggabungkan teknologi AI dengan komunikasi untuk menciptakan dampak nyata.</div>
+      <p class="about-p">Saya adalah seorang <strong>Machine Learning Enthusiast</strong> yang saat ini menempuh pendidikan di Universitas Trunojoyo Madura. Passion saya berada di persimpangan antara kecerdasan buatan dan komunikasi publik — dua bidang yang jarang berjalan beriringan, namun saya percaya keduanya saling memperkuat.</p>
+      <p class="about-p">Sebagai <strong>Awardee Beasiswa Bank Indonesia</strong> melalui program Generasi Baru Indonesia (GenBI), saya aktif sebagai Staff Publikasi dan Public Relations — membangun jembatan antara komunitas, informasi, dan inovasi teknologi.</p>
+      <p class="about-p">Saya terus belajar, membangun, dan berkolaborasi. Setiap baris kode adalah langkah menuju masa depan yang lebih baik.</p>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="sec-header reveal">
+    <span class="sec-index">[ 02 ]</span>
+    <h2 class="sec-title">Experience</h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="exp-list">
+    <div class="exp-item reveal">
+      <div class="exp-meta">
+        <div class="exp-period">Aug 2023 — Present</div>
+        <div class="exp-type">full-time · org</div>
+      </div>
+      <div class="exp-content">
+        <div class="exp-role">Staff Publikasi & Public Relations</div>
+        <div class="exp-org">Generasi Baru Indonesia (GenBI) · Bank Indonesia</div>
+        <p class="exp-desc">Mengelola strategi publikasi, konten media sosial, dan komunikasi eksternal untuk komunitas awardee beasiswa Bank Indonesia. Berperan aktif dalam menjembatani informasi antara GenBI dan masyarakat luas.</p>
+      </div>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-meta">
+        <div class="exp-period">Aug 2023 — Present</div>
+        <div class="exp-type">aktif · kampus</div>
+      </div>
+      <div class="exp-content">
+        <div class="exp-role">Anggota Aktif Organisasi Kampus</div>
+        <div class="exp-org">Universitas Trunojoyo Madura</div>
+        <p class="exp-desc">Aktif berpartisipasi dalam berbagai kegiatan kemahasiswaan, event kampus, dan program pengembangan diri di lingkungan Universitas Trunojoyo Madura.</p>
+      </div>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-meta">
+        <div class="exp-period">Jul — Aug 2020</div>
+        <div class="exp-type">magang · 2 bulan</div>
+      </div>
+      <div class="exp-content">
+        <div class="exp-role">Praktik Kerja Industri</div>
+        <div class="exp-org">Industri Lokal · Jombang, Jawa Timur</div>
+        <p class="exp-desc">Pengalaman magang di lingkungan industri profesional, membangun keterampilan teknis dan soft skills yang relevan untuk karir masa depan.</p>
+      </div>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-meta">
+        <div class="exp-period">Jan — Mar 2018</div>
+        <div class="exp-type">magang · 3 bulan</div>
+      </div>
+      <div class="exp-content">
+        <div class="exp-role">Praktik Kerja Industri</div>
+        <div class="exp-org">Industri · Surabaya, Jawa Timur</div>
+        <p class="exp-desc">Magang perdana di kota Surabaya, memperluas perspektif dan membangun jaringan profesional di lingkungan industri yang lebih kompetitif.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="sec-header reveal">
+    <span class="sec-index">[ 03 ]</span>
+    <h2 class="sec-title">Skills</h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="skills-layout">
+    <div id="skillBars" class="reveal">
+      <div class="skill-row">
+        <div class="skill-header"><span class="skill-label">Machine Learning</span><span class="skill-pct">82%</span></div>
+        <div class="skill-track"><div class="skill-fill" data-pct="82" data-color="cyan"></div></div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-header"><span class="skill-label">Public Relations</span><span class="skill-pct" style="color:var(--green)">88%</span></div>
+        <div class="skill-track"><div class="skill-fill green" data-pct="88"></div></div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-header"><span class="skill-label">Komunikasi Publik</span><span class="skill-pct" style="color:var(--green)">91%</span></div>
+        <div class="skill-track"><div class="skill-fill green" data-pct="91"></div></div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-header"><span class="skill-label">Publikasi & Media Sosial</span><span class="skill-pct" style="color:var(--amber)">85%</span></div>
+        <div class="skill-track"><div class="skill-fill amber" data-pct="85"></div></div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-header"><span class="skill-label">Kepemimpinan & Organisasi</span><span class="skill-pct" style="color:var(--amber)">87%</span></div>
+        <div class="skill-track"><div class="skill-fill amber" data-pct="87"></div></div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-header"><span class="skill-label">AI & Data Science</span><span class="skill-pct">75%</span></div>
+        <div class="skill-track"><div class="skill-fill" data-pct="75"></div></div>
+      </div>
+    </div>
+
+    <div class="tech-stack reveal">
+      <div class="ts-title">// tech_stack.init()</div>
+      <div class="ts-grid">
+        <span class="ts-chip">Python</span>
+        <span class="ts-chip">TensorFlow</span>
+        <span class="ts-chip">Sklearn</span>
+        <span class="ts-chip">Deep Learning</span>
+        <span class="ts-chip">Data Viz</span>
+        <span class="ts-chip">Pandas</span>
+        <span class="ts-chip">Canva</span>
+        <span class="ts-chip">Figma</span>
+        <span class="ts-chip">MS Office</span>
+        <span class="ts-chip">Content</span>
+        <span class="ts-chip">Leadership</span>
+        <span class="ts-chip">Teamwork</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section id="certifications">
+  <div class="sec-header reveal">
+    <span class="sec-index">[ 04 ]</span>
+    <h2 class="sec-title">Certifications</h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="cert-grid">
+    <div class="cert-card reveal">
+      <div class="cert-num">01</div>
+      <div class="cert-name">Professional Certification I</div>
+      <div class="cert-id">ID: QLZ97MVQEP5D · Sep 2024</div>
+      <span class="cert-badge">valid until Sep 2027</span>
+    </div>
+    <div class="cert-card reveal">
+      <div class="cert-num">02</div>
+      <div class="cert-name">Professional Certification II</div>
+      <div class="cert-id">ID: 4EXG756VDPRL · Sep 2024</div>
+      <span class="cert-badge">valid until Sep 2027</span>
+    </div>
+    <div class="cert-card reveal">
+      <div class="cert-num">03</div>
+      <div class="cert-name">Professional Certification III</div>
+      <div class="cert-id">ID: 1OP8WK7KLXQK · Aug 2024</div>
+      <span class="cert-badge">valid until Aug 2027</span>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="sec-header reveal">
+    <span class="sec-index">[ 05 ]</span>
+    <h2 class="sec-title">Education</h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="edu-list">
+    <div class="edu-card reveal">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="edu-year">2023</div>
+      <div class="edu-line"></div>
+      <div class="edu-content">
+        <div class="edu-period">Agt 2023 — Present · Active</div>
+        <div class="edu-school">Universitas Trunojoyo Madura</div>
+        <div class="edu-field">Ilmu Komputer · Teknologi Informasi</div>
+      </div>
+    </div>
+    <div class="edu-card reveal">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="edu-year" style="color:rgba(255,184,0,0.12)">2023</div>
+      <div class="edu-line"></div>
+      <div class="edu-content">
+        <div class="edu-period" style="color:var(--amber)">Graduated · Pre-2023</div>
+        <div class="edu-school">SMK Negeri 3 Jombang</div>
+        <div class="edu-field" style="color:var(--amber)">Sekolah Menengah Kejuruan · Jombang</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <p class="contact-label">[ connection.request() ]</p>
+  <h2 class="contact-heading">Let's <span class="hl">build</span><br>together.</h2>
+  <p class="contact-sub">// always open to new opportunities and collaborations</p>
+  <div class="contact-links">
+    <a href="https://www.linkedin.com/in/alivian/" target="_blank" class="c-link">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+      LinkedIn
+    </a>
+    <a href="mailto:alivian@email.com" class="c-link">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      Email
+    </a>
+    <a href="#" class="c-link">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      Jombang, ID
+    </a>
+  </div>
+</section>
+
+<footer>
+  <span class="f-copy">© 2025 Muhammad Alivian Sidiq — All rights reserved.</span>
+  <span class="f-name">root@alivian_sidiq:~$</span>
+</footer>
+
+<script>
+/* ── CURSOR ── */
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cur.style.left=mx+'px'; cur.style.top=my+'px'; });
+function animRing(){ rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(animRing); }
+animRing();
+
+/* ── GRID CANVAS ── */
+const canvas = document.getElementById('grid-canvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resizeCanvas(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+let dots = [];
+function initDots(){
+  dots = [];
+  const cols = Math.ceil(W/60), rows = Math.ceil(H/60);
+  for(let r=0;r<=rows;r++) for(let c=0;c<=cols;c++){
+    dots.push({ x:c*60, y:r*60, ox:c*60, oy:r*60, vx:0, vy:0, size: Math.random()*1+0.5 });
+  }
+}
+initDots();
+window.addEventListener('resize', initDots);
+
+let mouseX=0, mouseY=0;
+window.addEventListener('mousemove', e=>{ mouseX=e.clientX; mouseY=e.clientY; });
+
+function drawGrid(){
+  ctx.clearRect(0,0,W,H);
+  const t = Date.now()*0.001;
+
+  ctx.strokeStyle='rgba(0,229,255,0.07)';
+  ctx.lineWidth=0.5;
+  const cols=Math.ceil(W/60), rows=Math.ceil(H/60);
+  for(let c=0;c<=cols;c++){ ctx.beginPath(); ctx.moveTo(c*60,0); ctx.lineTo(c*60,H); ctx.stroke(); }
+  for(let r=0;r<=rows;r++){ ctx.beginPath(); ctx.moveTo(0,r*60); ctx.lineTo(W,r*60); ctx.stroke(); }
+
+  dots.forEach(d => {
+    const dx=mouseX-d.ox, dy=mouseY-d.oy, dist=Math.sqrt(dx*dx+dy*dy);
+    const force = Math.max(0, 120-dist)/120;
+    d.x = d.ox - dx*force*0.15;
+    d.y = d.oy - dy*force*0.15;
+    const a = 0.06 + force*0.6;
+    const s = d.size + force*2;
+    ctx.beginPath(); ctx.arc(d.x,d.y,s,0,Math.PI*2);
+    ctx.fillStyle=`rgba(0,229,255,${a})`; ctx.fill();
+  });
+
+  requestAnimationFrame(drawGrid);
+}
+drawGrid();
+
+/* ── SCROLL REVEAL ── */
+const reveals = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting) setTimeout(()=>e.target.classList.add('in'), i*70);
+  });
+},{threshold:0.1});
+reveals.forEach(r=>obs.observe(r));
+
+/* ── SKILL BARS ── */
+const skillObs = new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      document.querySelectorAll('.skill-fill').forEach(b=>{
+        b.style.width = b.dataset.pct + '%';
+      });
+      skillObs.disconnect();
+    }
+  });
+},{threshold:0.3});
+const sb = document.getElementById('skillBars');
+if(sb) skillObs.observe(sb);
+
+/* ── TERMINAL TYPEWRITER ── */
+const lines = document.querySelectorAll('.terminal-body .t-line');
+lines.forEach((l, i) => {
+  l.style.opacity = '0';
+  l.style.transition = 'opacity 0.3s';
+  setTimeout(() => l.style.opacity = '1', 800 + i * 120);
+});
+</script>
+</body>
+</html>
